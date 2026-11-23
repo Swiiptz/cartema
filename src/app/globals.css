@@ -1651,3 +1651,6 @@ html.winter{--bg:#0a0c14}
 @keyframes frost-flash{0%{opacity:0;transform:scale(.4)}30%{opacity:.85}100%{opacity:0;transform:scale(1.5)}}
 @media(max-width:640px){.snow-burst i:nth-child(3n){display:none}}
 @media(prefers-reduced-motion:reduce){.winter .snow-burst{display:none}}
+
+/* Connexion : lien « Mot de passe oublié ? » sous le formulaire. */
+.auth-forgot{align-self:center;justify-content:center;background:none;border:0;padding:0 8px;cursor:pointer}

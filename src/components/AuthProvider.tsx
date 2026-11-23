@@ -3,6 +3,7 @@ import {createContext,useCallback,useContext,useEffect,useRef,useState} from 're
 import type {Session,SupabaseClient} from '@supabase/supabase-js';
 import {getSupabase,supabaseConfigured} from '@/lib/supabase';
 import {callRpc,type PlayerState} from '@/lib/game';
+import {withBase} from '@/lib/paths';
 
 type Auth={
  configured:boolean;
@@ -37,8 +38,18 @@ export function AuthProvider({children}:{children:React.ReactNode}){
  useEffect(()=>{
   if(!client){setReady(true);return;}
   let alive=true;
+  // Lien de réinitialisation envoyé depuis le tableau de bord Supabase : jetons dans le fragment (#), que le
+  // client PKCE ignore. On ouvre la session, puis la page qui fait choisir le nouveau mot de passe.
+  const hash=new URLSearchParams(window.location.hash.slice(1));
+  const access_token=hash.get('access_token'),refresh_token=hash.get('refresh_token');
+  if(hash.get('type')==='recovery'&&access_token&&refresh_token){
+   void client.auth.setSession({access_token,refresh_token}).then(()=>{window.location.replace(withBase('/connexion/?reinit=1'));});
+   return()=>{alive=false;};
+  }
   void client.auth.getSession().then(({data})=>{if(alive){setSession(data.session);setReady(true);}});
-  const {data:{subscription}}=client.auth.onAuthStateChange((event,next)=>{setSession(next);if(!next)setPlayer(null);if(event==='TOKEN_REFRESHED')setRetry(r=>r+1);});
+  const {data:{subscription}}=client.auth.onAuthStateChange((event,next)=>{setSession(next);if(!next)setPlayer(null);if(event==='TOKEN_REFRESHED')setRetry(r=>r+1);
+   // Lien de réinitialisation renvoyé sur une autre page que la connexion : on y mène le joueur.
+   if(event==='PASSWORD_RECOVERY'&&!new URLSearchParams(window.location.search).has('reinit'))window.location.replace(withBase('/connexion/?reinit=1'));});
   return()=>{alive=false;subscription.unsubscribe();};
  },[client]);
 
