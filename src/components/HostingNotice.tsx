@@ -1,23 +1,15 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {ChevronDown,Coffee,Heart,X} from 'lucide-react';
+import {ChevronDown,Heart,X} from 'lucide-react';
+import {KofiGoal} from './KofiGoal';
 
 /**
  * Bandeau de reprise (10/12/2026) : coupure du 27/11 (quota gratuit de Supabase dépassé), passage sur un serveur
- * loué chez OVH, compensation, et cagnotte Ko-fi du mois avec son avancement.
+ * loué chez OVH, compensation, et rappel de la cagnotte Ko-fi (détail mois par mois sur /soutenir/).
  * Visible jusqu'au 31/12/2026 (Paris), refermable (mémorisé sur l'appareil).
  */
 const UNTIL=Date.parse('2027-01-01T00:00:00+01:00');
 const DISMISS_KEY='cartema:hosting-notice:2026-12';
-const KOFI='https://ko-fi.com/swiiptz';
-/** Prix du serveur OVH VPS-2 par mois, TTC (8,49 € HT). */
-export const MONTHLY_COST=10.19;
-/** Dons Ko-fi reçus pour le mois en cours, en euros : à mettre à jour à la main. */
-export const RAISED=0;
-const MONTH='décembre';
-
-const euros=(n:number)=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
-
 export function HostingNotice(){
  const [visible,setVisible]=useState(false);
  const [details,setDetails]=useState(false);
@@ -28,7 +20,6 @@ export function HostingNotice(){
  },[]);
  if(!visible)return null;
  const dismiss=()=>{setVisible(false);try{localStorage.setItem(DISMISS_KEY,'1');}catch{/* stockage facultatif */}};
- const pct=Math.min(100,Math.round(RAISED/MONTHLY_COST*100));
  return <section className="panel hosting-notice rise" aria-labelledby="hosting-notice-title">
   <button type="button" className="icon-button hosting-notice-close" aria-label="Fermer le message" onClick={dismiss}><X size={16}/></button>
   <div className="hosting-notice-head">
@@ -42,12 +33,7 @@ export function HostingNotice(){
    <li><strong>Le calendrier de l’Avent est ouvert</strong>, avec les 10 premiers jours d’un coup.</li>
    <li><strong>Les illustrations reviennent le 20 décembre</strong> : elles sont restées bloquées chez l’ancien hébergeur jusqu’à cette date. D’ici là, certaines cartes s’affichent sans image.</li>
   </ul>
-  <div className="hosting-goal">
-   <div className="hosting-goal-head"><span>Serveur de {MONTH} : <b>{euros(RAISED)}</b> sur {euros(MONTHLY_COST)}</span><span>{pct} %</span></div>
-   <div className="meter" role="progressbar" aria-label={`Serveur de ${MONTH} financé`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{'--v':`${pct}%`} as React.CSSProperties}/></div>
-   <p>Le serveur coûte <strong>{euros(MONTHLY_COST)} par mois</strong>, que je paie moi-même. Si le jeu vous plaît et que vous le pouvez, un petit don sur Ko-fi aide à le garder en ligne. Ce n’est pas obligatoire : le jeu reste gratuit, sans rien en échange.</p>
-   <a className="primary compact" href={KOFI} target="_blank" rel="noopener noreferrer"><Coffee size={15}/> Soutenir sur Ko-fi</a>
-  </div>
+  <KofiGoal compact/>
   <button type="button" className="text-link hosting-more" aria-expanded={details} aria-controls="hosting-details" onClick={()=>setDetails(d=>!d)}>Ce qui s’est passé, en détail <ChevronDown size={14} className={details?'open':''}/></button>
   {details&&<div id="hosting-details" className="hosting-details">
    <h3>Pourquoi le jeu s’est arrêté</h3>

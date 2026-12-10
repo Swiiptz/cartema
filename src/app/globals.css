@@ -1683,3 +1683,15 @@ html.winter{--bg:#0a0c14}
 .advent-result li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--rc,#c9a45c44);background:#ffffff06;font:400 14px var(--ui)}.advent-result li strong{color:var(--gold2)}
 .advent-result .notice-actions{width:100%}
 @media (prefers-reduced-motion:reduce){.advent-door{transition:none}.advent-door.open:hover{transform:none}}
+.hosting-goal-covered{font:400 14px/1.5 var(--ui)}.hosting-goal-covered b{color:var(--gold2)}
+.hosting-months{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:6px}
+.hosting-months li{display:grid;grid-template-columns:minmax(110px,9rem) 1fr minmax(92px,auto);align-items:center;gap:10px;font:400 13px var(--ui);color:var(--muted)}
+.hosting-months .meter{display:block;height:6px}.hosting-month-name{text-transform:capitalize}.hosting-month-state{text-align:right;font-variant-numeric:tabular-nums}
+.hosting-months li.paid{color:var(--text)}.hosting-months li.paid .hosting-month-state{color:#9fd8a8}
+.hosting-months li.current{color:var(--text)}.hosting-months li.current .hosting-month-state{color:var(--gold2)}
+.hosting-goal-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px}.hosting-goal-actions .text-link{display:inline-flex;align-items:center;gap:4px}
+.support-page{display:grid;gap:18px;align-content:start}.support-panel{padding:18px 20px}.support-panel .hosting-goal{margin-top:0;border:0;padding:0;background:none}
+.support-panel .hosting-goal p{margin:0;color:var(--text);font:400 14px/1.6 var(--ui)}.support-panel .hosting-goal p strong{color:var(--gold2)}
+.support-text h2{margin:18px 0 6px;font-size:19px}.support-text h2:first-child{margin-top:0}
+.support-text p,.support-text li{margin:0;color:var(--text);font:400 14px/1.65 var(--ui)}.support-text p+p{margin-top:10px}
+.support-text ul{margin:6px 0 0;padding-left:20px;display:grid;gap:8px}.support-text strong{color:var(--gold2)}
