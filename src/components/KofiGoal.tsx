@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
-import {ArrowRight,Coffee} from 'lucide-react';
+import {ArrowRight,Coffee,Heart} from 'lucide-react';
 
 /**
  * Cagnotte Ko-fi du serveur (10/12/2026) : total reçu, mois de serveur payés à partir de décembre 2026 (compris),
@@ -20,11 +20,12 @@ const euros=(n:number)=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR
 export function KofiGoal({compact=false}:{compact?:boolean}){
  const {client}=useAuth();
  const [raised,setRaised]=useState<number|null>(null);
+ const [thanks,setThanks]=useState<string[]>([]);
  useEffect(()=>{
   // Sans serveur (aperçu local) : cagnotte à zéro.
   if(!client){setRaised(0);return;}
   let alive=true;
-  callRpc<{total:number}>(client,'get_kofi_total').then(t=>{if(alive)setRaised(Number(t.total)||0);}).catch(()=>{});
+  callRpc<{total:number;thanks?:string[]}>(client,'get_kofi_total').then(t=>{if(alive){setRaised(Number(t.total)||0);setThanks(t.thanks??[]);}}).catch(()=>{});
   return()=>{alive=false;};
  },[client]);
  if(raised===null)return <div className="hosting-goal" aria-busy="true"><div className="hosting-goal-head"><span>Chargement de la cagnotte…</span></div></div>;
@@ -46,6 +47,9 @@ export function KofiGoal({compact=false}:{compact?:boolean}){
     <span className="hosting-month-state">{k<months?'Payé':k===months?`${euros(rest)} · ${pct} %`:'À venir'}</span>
    </li>;})}</ol>
   <p>Le serveur coûte <strong>{euros(MONTHLY_COST)} par mois</strong>, que je paie moi-même. Si le jeu vous plaît et que vous le pouvez, un petit don sur Ko-fi aide à le garder en ligne. Ce n’est pas obligatoire : le jeu reste gratuit, sans rien en échange.</p>
+  {/* Page Soutenir : merci, par le nom ou le pseudo que chaque donateur a rendu public. */}
+  {!compact&&thanks.length>0&&<div className="kofi-thanks"><span className="eyebrow"><Heart size={12} aria-hidden="true"/> Merci à</span>
+   <ul>{thanks.map(n=><li key={n}>{n}</li>)}</ul></div>}
   <div className="hosting-goal-actions"><a className="primary compact" href={KOFI} target="_blank" rel="noopener noreferrer"><Coffee size={15}/> Soutenir sur Ko-fi</a>
    {compact&&<Link className="text-link" href="/soutenir/">Voir tous les mois <ArrowRight size={13}/></Link>}</div>
  </div>;

@@ -26,13 +26,19 @@ describe('cagnotte Ko-fi',()=>{
     await expectError(rpc(db,null,'kofi_webhook',[avis({kofi_transaction_id:'t-4',amount:'-2'})]),/invalid_payload/);
     expect((await rpc(db,null,'get_kofi_total')).total).toBe(8.5);
   });
-  it('ne garde ni nom, ni e-mail, ni message',async()=>{
+  it('ne garde ni e-mail ni message ; le nom seulement pour un don public',async()=>{
+    await rpc(db,null,'kofi_webhook',[avis({kofi_transaction_id:'t-prive',is_public:false,from_name:'Secret',amount:'1'})]);
     const {rows}=await db.query(`select to_jsonb(d)::text t from private.kofi_donations d`);
-    for(const r of rows as {t:string}[])expect(r.t).not.toMatch(/Anonyme|x@y\.z|Bravo/);
+    for(const r of rows as {t:string}[])expect(r.t).not.toMatch(/x@y\.z|Bravo|Secret/);
+    expect((await rpc(db,null,'get_kofi_total')).thanks).toEqual(['Anonyme']);
+    await db.query(`delete from private.kofi_donations where kofi_transaction_id='t-prive'`);
   });
-  it('compte à part les autres devises',async()=>{
+  it('convertit les autres devises connues, signale les inconnues',async()=>{
     await rpc(db,null,'kofi_webhook',[avis({kofi_transaction_id:'t-usd',currency:'USD',amount:'10'})]);
-    expect(await rpc(db,null,'get_kofi_total')).toMatchObject({total:8.5,other_currencies:1});
+    expect((await rpc(db,null,'get_kofi_total')).total).toBeCloseTo(17.1,2);
+    await rpc(db,null,'kofi_webhook',[avis({kofi_transaction_id:'t-xyz',currency:'XYZ',amount:'10'})]);
+    expect(await rpc(db,null,'get_kofi_total')).toMatchObject({other_currencies:1});
+    await db.query(`delete from private.kofi_donations where kofi_transaction_id in ('t-usd','t-xyz')`);
   });
   it('ajustement admin journalisé, refusé aux joueurs',async()=>{
     const u=await createUser(db,{handle:true});
@@ -42,6 +48,12 @@ describe('cagnotte Ko-fi',()=>{
     expect((await rpc(db,null,'get_kofi_total')).total).toBe(5);
     const list=await rpc(db,admin,'admin_kofi_donations');
     expect(list.items[0]).toMatchObject({source:'manual',amount:-3.5,note:'Remboursement'});
+    // Nom du donateur : ajouté à la main, puis changé pour le pseudo du joueur.
+    await rpc(db,admin,'admin_kofi_adjust',[12.9,'Don reçu avant le webhook','Cyril']);
+    const id=(await rpc(db,admin,'admin_kofi_donations')).items.find((i:any)=>i.name==='Cyril').id;
+    await rpc(db,admin,'admin_kofi_set_name',[id,'Alban','Pseudo du joueur']);
+    expect((await rpc(db,null,'get_kofi_total')).thanks).toEqual(['Alban','Anonyme']);
+    await expectError(rpc(db,u,'admin_kofi_set_name',[id,'X','test']),/admin|forbidden|not_admin/);
     await expectError(rpc(db,null,'admin_kofi_donations'),/permission denied|not_authenticated/);
   });
   it('accepte les illustrations du nouveau serveur',async()=>{
