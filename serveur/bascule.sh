@@ -28,9 +28,18 @@ env_sb() { grep "^$1=" "$SB/.env" | head -1 | cut -d= -f2-; }
 [ "$(id -u)" -eq 0 ] || erreur "à lancer en root."
 [ -f "$SB/.env" ] || erreur "Supabase n'est pas installé ($SB/.env absent) : lancer installer.sh."
 [ -f "$ICI/bascule.env" ] || erreur "$ICI/bascule.env manquant : copier bascule.env.example et le remplir."
-set -a; . "$ICI/bascule.env"; set +a
-for v in ANCIENNE_BASE ANCIENNE_URL ANCIENNE_CLE_SERVICE; do [ -n "${!v:-}" ] || erreur "$v vide dans bascule.env."; done
+# Lecture ligne à ligne, sans passer par le shell : un mot de passe peut contenir & ; $ ou des espaces.
+ANCIENNE_BASE=; ANCIENNE_URL=; ANCIENNE_CLE_SERVICE=
+while IFS= read -r ligne || [ -n "$ligne" ]; do
+  ligne="${ligne%$'\r'}"
+  case "$ligne" in ANCIENNE_BASE=*|ANCIENNE_URL=*|ANCIENNE_CLE_SERVICE=*) ;; *) continue ;; esac
+  valeur="${ligne#*=}"
+  case "$valeur" in \"*\") valeur="${valeur:1:-1}" ;; \'*\') valeur="${valeur:1:-1}" ;; esac
+  printf -v "${ligne%%=*}" '%s' "$valeur"
+done < "$ICI/bascule.env"
 ANCIENNE_URL="${ANCIENNE_URL%/}"
+# Chaque étape ne demande que ce qu'elle utilise (sans la clé, on peut copier base et adresses).
+requiert() { local v; for v in "$@"; do [ -n "${!v:-}" ] || erreur "$v vide dans bascule.env."; done; }
 NOUVELLE_URL="https://$(env_sb PROXY_DOMAIN)"
 mkdir -p "$TRAVAIL"; chmod 700 "$TRAVAIL"
 
@@ -58,6 +67,7 @@ structure() {
 }
 
 donnees() {
+  requiert ANCIENNE_BASE
   [ ! -f "$EN_SERVICE" ] || erreur "le serveur est en service ($EN_SERVICE) : copier les données effacerait les parties jouées depuis."
   etape "Export de l'ancien projet (jeu et comptes)"
   docker exec supabase-db rm -f /tmp/jeu.dump /tmp/comptes.dump
@@ -85,6 +95,7 @@ SQL
 }
 
 fichiers() {
+  requiert ANCIENNE_BASE ANCIENNE_URL ANCIENNE_CLE_SERVICE
   etape "Liste des fichiers de l'ancien projet"
   ancien_sql -tAc "copy (select bucket_id, name, coalesce(metadata->>'mimetype',''), coalesce(metadata->>'cacheControl',''), coalesce(metadata->>'size','')
                        from storage.objects where name not like '%.emptyFolderPlaceholder' order by 1, 2) to stdout" > "$TRAVAIL/fichiers.tsv"
@@ -98,6 +109,7 @@ fichiers() {
 }
 
 adresses() {
+  requiert ANCIENNE_URL
   etape "Adresses : $ANCIENNE_URL → $NOUVELLE_URL"
   # Les illustrations sont enregistrées avec leur adresse complète (characters.art_path, versions…).
   # Déclencheurs coupés : changer art_path déclencherait on_character_art_change (nouvelle version).
@@ -134,6 +146,7 @@ SQL
 }
 
 verifier() {
+  requiert ANCIENNE_BASE ANCIENNE_URL
   etape "Lignes par table (ancien projet / serveur)"
   ancien_sql -tAc "$SQL_COMPTES" > "$TRAVAIL/ancien.tsv"
   local_sql -tAc "$SQL_COMPTES" > "$TRAVAIL/serveur.tsv"
@@ -146,7 +159,8 @@ verifier() {
   echo "Fichiers : ancien $(grep '^storage\.objects' "$TRAVAIL/ancien.tsv" | cut -f2), serveur $(grep '^storage\.objects' "$TRAVAIL/serveur.tsv" | cut -f2)"
 
   etape "Structure (fonctions, tables, règles d'accès)"
-  local filtre='/^--/d; /^SET /d; /^SELECT pg_catalog/d; /^\\restrict/d; /^\\unrestrict/d; /^$/d'
+  # Fins de ligne et espaces en fin de ligne ignorés : les migrations envoyées depuis Windows gardent des CRLF.
+  local filtre='s/\r$//; s/[[:space:]]*$//; /^--/d; /^SET /d; /^SELECT pg_catalog/d; /^\\restrict/d; /^\\unrestrict/d; /^$/d'
   docker exec -e PGCONNECT_TIMEOUT=20 supabase-db pg_dump "$ANCIENNE_BASE" --schema-only --no-owner --no-privileges \
     --schema=public --schema=private | sed "$filtre" > "$TRAVAIL/structure-ancien.sql"
   docker exec supabase-db pg_dump -U supabase_admin -d postgres --schema-only --no-owner --no-privileges \
@@ -166,6 +180,7 @@ verifier() {
 # vérifications) passent, toute écriture attend puis échoue (délai de 8 s des joueurs). Un réglage
 # « lecture seule » par rôle ne suffit pas : l'API ouvre ses transactions en écriture explicitement.
 gel() {
+  requiert ANCIENNE_BASE
   etape "Gel de l'ancien projet"
   ancien_sql -c "select count(cron.alter_job(jobid, active := false)) || ' tâches planifiées arrêtées' from cron.job" -tA
   docker exec -d supabase-db psql "$ANCIENNE_BASE" -X -q -v ON_ERROR_STOP=1 \
@@ -186,6 +201,7 @@ gel() {
 }
 
 degel() {
+  requiert ANCIENNE_BASE
   etape "Dégel de l'ancien projet"
   ancien_sql -tAc "select count(pg_terminate_backend(pid)) || ' verrou levé' from pg_stat_activity where application_name = 'cartema-gel'"
   ancien_sql -tAc "select count(cron.alter_job(jobid, active := true)) || ' tâches planifiées relancées' from cron.job"

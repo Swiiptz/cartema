@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
-import {Check,Sparkles} from 'lucide-react';
+import {Check,Coins,Flame,Gift,Package,Sparkles} from 'lucide-react';
 import {useAuth} from './AuthProvider';
 import {CardBack,TarotCard,type DemoCard} from './Card';
 import {eterPreview} from '@/data/demo';
@@ -10,8 +10,8 @@ import {callRpc,socialToCard,type SocialCard} from '@/lib/game';
 
 type RestoredCard={code:string;card:string;rarity:string;finish:string;version:string};
 type Notice={id:string;kind:string;created_at:string;
- payload:{cards?:RestoredCard[];deniers?:number;value?:number;card?:SocialCard;quantity?:number}};
-const KINDS=['versions_restored','eternal_gift'];
+ payload:{cards?:RestoredCard[];deniers?:number;value?:number;card?:SocialCard;quantity?:number;days?:number;boosters?:number;streak?:number}};
+const KINDS=['versions_restored','eternal_gift','outage'];
 
 /** Fenêtre d'information montrée une seule fois à un joueur (lue une fois par chargement, fermée pour de bon). */
 export function PlayerNotice(){
@@ -38,6 +38,7 @@ export function PlayerNotice(){
  useEffect(()=>{if(process.env.NODE_ENV!=='production'&&new URLSearchParams(window.location.search).has('cadeau-eter'))setDemo(true);},[]);
  if(demo)return <EternalGift card={eterPreview[2]} quantity={1} busy={false} onDone={()=>setDemo(false)}/>;
  if(!notice)return null;
+ if(notice.kind==='outage')return <OutageNotice days={notice.payload.days??0} boosters={notice.payload.boosters??0} deniers={notice.payload.deniers??0} streak={notice.payload.streak??0} busy={busy} onDone={()=>void close()}/>;
  if(notice.kind==='eternal_gift'&&notice.payload.card)return <EternalGift card={socialToCard(notice.payload.card)} quantity={notice.payload.quantity??1} busy={busy} onDone={()=>void close()}/>;
  const cards=notice.payload.cards??[];const taken=notice.payload.deniers??0;const value=notice.payload.value??taken;
  const d=(n:number)=>`${n.toLocaleString('fr-FR')} Denier${n>1?'s':''}`;
@@ -48,6 +49,23 @@ export function PlayerNotice(){
    <p className="muted sheet-text">{taken>0?`Les ${d(taken)} reçus pour ${cards.length>1?'ces cartes':'cette carte'} ont été repris${taken<value?` (sur ${d(value)}, pour ne pas vider votre solde)`:''}.`:value>0?'Les Deniers reçus pour ces cartes vous restent.':''} Si vous voulez quand même {cards.length>1?'les':'la'} recycler, vous pouvez le faire depuis {cards.length>1?'leur':'sa'} fiche : les versions rares ne partent plus avec les doublons. Désolé pour la gêne.</p>
    <div className="notice-actions"><Link className="text-link" href="/collection/" onClick={()=>void close()}>Voir ma collection</Link>
     <button className="primary" disabled={busy} onClick={()=>void close()}><Check size={15}/> Compris</button></div>
+  </div>
+ </Sheet>;
+}
+
+/** Compensation de la coupure du 27/11 (10/12/2026) : ce qui a été versé, et la série gardée. */
+function OutageNotice({days,boosters,deniers,streak,busy,onDone}:{days:number;boosters:number;deniers:number;streak:number;busy:boolean;onDone:()=>void}){
+ return <Sheet open onClose={onDone} title="Cartema est de retour">
+  <div className="player-notice">
+   <p className="muted sheet-text">Le jeu a été coupé {days} jours, du 27 novembre au soir jusqu’à aujourd’hui : l’ancien hébergeur a tout bloqué quand Cartema a dépassé son offre gratuite. Il tourne maintenant sur son propre serveur. Toutes vos cartes et vos Deniers sont là. Pour ces jours sans jeu, vous recevez :</p>
+   <ul className="notice-cards">
+    <li><strong><Package size={14} aria-hidden="true"/> {boosters} boosters</strong><small>dans votre réserve, sans limite de temps</small></li>
+    <li><strong><Coins size={14} aria-hidden="true"/> {deniers.toLocaleString('fr-FR')} Deniers</strong><small>pour les bonus de connexion manqués</small></li>
+    {streak>0&&<li><strong><Flame size={14} aria-hidden="true"/> Série de {streak} jour{streak>1?'s':''} gardée</strong><small>les jours de coupure ne la cassent pas</small></li>}
+   </ul>
+   <p className="muted sheet-text">Les illustrations reviendront le 20 décembre : d’ici là, certaines cartes s’affichent sans image. Désolé pour la coupure, et merci d’être revenu.</p>
+   <div className="notice-actions"><Link className="text-link" href="/calendrier/" onClick={onDone}><Gift size={14}/> Calendrier de l’Avent</Link>
+    <button className="primary" disabled={busy} onClick={onDone}><Check size={15}/> Merci</button></div>
   </div>
  </Sheet>;
 }

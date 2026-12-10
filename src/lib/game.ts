@@ -137,6 +137,9 @@ export function albumToCard(e:AlbumEntry):AlbumCard{
 
 const messages:Record<string,string>={
  not_authenticated:'Connectez-vous pour continuer.',
+ advent_closed:'Cette case du calendrier n’est pas encore ouverte.',
+ advent_already_claimed:'Cette case du calendrier est déjà ouverte.',
+ advent_invalid_choice:'Choisissez une carte proposée pour cette case.',
  account_suspended:'Ce compte est suspendu.',
  no_booster_available:'Aucun booster disponible dans votre réserve.',
  edition_unavailable:'Cette édition n’est pas ouverte aux boosters.',

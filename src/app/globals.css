@@ -1654,3 +1654,32 @@ html.winter{--bg:#0a0c14}
 
 /* Connexion : lien « Mot de passe oublié ? » sous le formulaire. */
 .auth-forgot{align-self:center;justify-content:center;background:none;border:0;padding:0 8px;cursor:pointer}
+/* Reprise du 10/12/2026 : bandeau serveur (points, cagnotte Ko-fi) et calendrier de l'Avent. */
+.hosting-points{margin:12px 0 0;padding-left:20px;display:grid;gap:6px;font:400 14px/1.55 var(--ui);color:var(--text)}.hosting-points strong{color:var(--gold2)}
+.hosting-goal{margin-top:14px;padding:14px 16px;border-radius:12px;border:1px solid #c9a45c44;background:#00000033;display:grid;gap:10px;justify-items:start}
+.hosting-goal .meter{width:100%;height:8px}.hosting-goal p{margin:0}
+.hosting-goal-head{width:100%;display:flex;justify-content:space-between;gap:12px;font:400 13px var(--ui);color:var(--muted)}.hosting-goal-head b{color:var(--gold2);font-variant-numeric:tabular-nums}
+.advent-link{border-color:#9fc3dc66;background:linear-gradient(170deg,#9fc3dc18,#160f16)}.advent-link>svg:first-child{color:#d7ecfa}
+.advent-page{display:grid;gap:18px;align-content:start}
+.advent-head h1{margin:4px 0 6px}.advent-head p{margin:0;font:400 14px/1.6 var(--ui)}.advent-head strong{color:var(--gold2)}
+.advent-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.advent-door{position:relative;width:100%;aspect-ratio:1;display:grid;place-items:center;align-content:center;gap:6px;padding:8px;border-radius:14px;border:1px solid #c9a45c33;background:linear-gradient(160deg,#241820,#140e14);color:var(--muted);font:400 12px var(--ui);cursor:default;overflow:hidden;transition:transform .2s var(--ease-out),border-color .2s,box-shadow .2s}
+.advent-num{font:600 26px var(--display);color:var(--text);line-height:1}
+.advent-hint{display:inline-flex;align-items:center;gap:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.advent-door.open{cursor:pointer;border-color:var(--rc,#c9a45c);color:var(--text);background:radial-gradient(circle at 50% 30%,#9fc3dc22,transparent 70%),linear-gradient(160deg,#2c1c26,#170f16);box-shadow:0 0 0 1px #00000066,0 0 18px #9fc3dc22}
+.advent-door.open .advent-num{color:#eef6fc}
+.advent-door.open:hover,.advent-door.open:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 1px var(--rc,#c9a45c),0 6px 22px #9fc3dc33}
+.advent-door.today{outline:2px solid #d7ecfa88;outline-offset:2px}
+.advent-door.claimed{opacity:.72;border-style:dashed}.advent-door.claimed .advent-num{color:var(--gold2)}
+.advent-door.locked{opacity:.5}
+.advent-busy{position:absolute;inset:0;background:#00000055}
+.advent-pick{display:grid;gap:12px}
+.advent-search{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:1px solid #c9a45c44;background:#00000033;color:var(--muted)}
+.advent-search input{flex:1;min-width:0;border:0;background:none;color:var(--text);font:400 14px var(--ui);outline:none}
+.advent-choices{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:min(52vh,420px);overflow:auto}
+.advent-choices button{width:100%;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;border:1px solid #c9a45c33;background:#ffffff06;color:var(--text);font:400 14px var(--ui);text-align:left;cursor:pointer}
+.advent-choices button:hover,.advent-choices button:focus-visible{border-color:var(--gold2);background:#c9a45c14}.advent-choices small{color:var(--muted)}
+.advent-result{display:grid;gap:14px;justify-items:center}.advent-result ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;width:100%}
+.advent-result li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--rc,#c9a45c44);background:#ffffff06;font:400 14px var(--ui)}.advent-result li strong{color:var(--gold2)}
+.advent-result .notice-actions{width:100%}
+@media (prefers-reduced-motion:reduce){.advent-door{transition:none}.advent-door.open:hover{transform:none}}

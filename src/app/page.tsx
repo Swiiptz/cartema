@@ -1,7 +1,7 @@
 'use client';
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import Link from 'next/link';
-import {ArrowRight,BookOpen,Coins,Eye,Flame,Images,Lightbulb,Moon,Sparkles,Users} from 'lucide-react';
+import {ArrowRight,BookOpen,Coins,Eye,Flame,Gift,Images,Lightbulb,Moon,Sparkles,Users} from 'lucide-react';
 import {TarotCard,palette} from '@/components/Card';
 import {BoosterSkin} from '@/components/BoosterSkin';
 import {useAuth} from '@/components/AuthProvider';
@@ -98,6 +98,7 @@ function Dashboard(){
   </header>
 
   <HostingNotice/>
+  {Date.now()<Date.parse('2027-01-01T00:00:00+01:00')&&<Link href="/calendrier/" className="social-alert advent-link rise"><Gift size={16}/> <span><strong>Calendrier de l’Avent</strong> · une case par jour, les 10 premières vous attendent</span><ArrowRight size={14}/></Link>}
   <WhatsNew/>
   <ContestTeaser/>
   <InstallCard/>
