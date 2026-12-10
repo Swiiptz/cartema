@@ -11,8 +11,11 @@
 
 	# Webhook Ko-fi (un avis par don) : transmis à la fonction public.kofi_webhook avec la clé publique,
 	# que Ko-fi ne sait pas envoyer. Le jeton de Ko-fi est vérifié dans la base.
-	handle /kofi {
+	@kofi {
+		path /kofi
 		method POST
+	}
+	handle @kofi {
 		rewrite * /rest/v1/rpc/kofi_webhook
 		request_header apikey {$ANON_KEY}
 		request_header Authorization "Bearer {$ANON_KEY}"
