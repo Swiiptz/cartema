@@ -1,6 +1,7 @@
 import type {Metadata} from 'next';
 import Link from 'next/link';
-import {KofiGoal,MONTHLY_COST} from '@/components/KofiGoal';
+import {KofiGoal} from '@/components/KofiGoal';
+import {MONTHLY_COST} from '@/lib/kofi';
 
 export const metadata:Metadata={title:'Soutenir Cartema'};
 

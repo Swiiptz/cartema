@@ -7,9 +7,7 @@ import {ArrowRight,Coffee,Heart} from 'lucide-react';
  * Cagnotte Ko-fi du serveur (10/12/2026) : total reçu, mois de serveur payés à partir de décembre 2026 (compris),
  * avancement du mois suivant. Total lu en direct sur le serveur (dons Ko-fi reçus par webhook, ajustements admin).
  */
-export const KOFI='https://ko-fi.com/swiiptz';
-/** Prix du serveur OVH VPS-2 par mois, TTC (8,49 € HT). */
-export const MONTHLY_COST=10.19;
+import {KOFI,MONTHLY_COST} from '@/lib/kofi';
 import {useAuth} from './AuthProvider';
 import {callRpc} from '@/lib/game';
 /** Premier mois payé par les dons : décembre 2026 (mois 11 en JavaScript). */
