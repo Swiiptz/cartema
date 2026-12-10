@@ -1,0 +1,35 @@
+# Réglages propres à Cartema, posés par-dessus le docker-compose.yml officiel de Supabase
+# et son docker-compose.caddy.yml (HTTPS). Copié dans /opt/supabase par serveur/installer.sh.
+# Les valeurs ${…} viennent de /opt/supabase/.env.
+services:
+  auth:
+    environment:
+      # Connexion Discord (même application Discord qu'aujourd'hui, nouvelle adresse de retour).
+      GOTRUE_EXTERNAL_DISCORD_ENABLED: "true"
+      GOTRUE_EXTERNAL_DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID}
+      GOTRUE_EXTERNAL_DISCORD_SECRET: ${DISCORD_SECRET}
+      GOTRUE_EXTERNAL_DISCORD_REDIRECT_URI: ${API_EXTERNAL_URL}/callback
+      # Liaison d'un compte Discord à un compte e-mail (auth.linkIdentity dans le profil).
+      GOTRUE_SECURITY_MANUAL_LINKING_ENABLED: "true"
+      # Mêmes règles que supabase/config.toml.
+      GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: "true"
+      GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL: "10"
+      GOTRUE_PASSWORD_MIN_LENGTH: "8"
+      GOTRUE_MAILER_SECURE_EMAIL_CHANGE_ENABLED: "true"
+      GOTRUE_SMTP_MAX_FREQUENCY: 60s
+      # E-mails envoyés par heure (mot de passe oublié, confirmations), tous joueurs confondus.
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: ${LIMITE_EMAILS_PAR_HEURE:-30}
+
+  # La base n'est jamais exposée sur Internet : le pooler n'écoute que sur le serveur lui-même
+  # (sauvegardes, migrations par tunnel SSH). Docker contourne le pare-feu pour les ports publiés,
+  # d'où l'adresse 127.0.0.1 obligatoire ici.
+  supavisor:
+    ports: !override
+      - 127.0.0.1:${POSTGRES_PORT}:5432
+      - 127.0.0.1:${POOLER_PROXY_PORT_TRANSACTION}:6543
+
+  # Tableau de bord (Studio) : seulement par tunnel SSH, jamais par le domaine public.
+  #   ssh -L 3000:127.0.0.1:3000 ubuntu@<serveur>   puis http://localhost:3000
+  studio:
+    ports: !override
+      - 127.0.0.1:3000:3000

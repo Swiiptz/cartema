@@ -9,3 +9,7 @@ out/
 *.tsbuildinfo
 # Images à importer (npm run illustrations), jamais versionnées.
 /illustrations/
+
+# Secrets du serveur auto-hébergé (voir docs/AUTOHEBERGEMENT.md)
+serveur/cartema.env
+serveur/bascule.env

@@ -1,0 +1,17 @@
+# HTTPS (certificat Let's Encrypt automatique) devant la passerelle de Supabase.
+# Seules les trois API utilisées par le site sont publiques : comptes, données, fichiers.
+# Le tableau de bord n'est pas servi ici (tunnel SSH, voir docker-compose.cartema.yml).
+{$PROXY_DOMAIN} {
+	encode zstd gzip
+
+	@api path /auth/v1/* /rest/v1/* /storage/v1/*
+	handle @api {
+		reverse_proxy api-gw:8000
+	}
+
+	handle {
+		respond "Cartema" 404
+	}
+
+	header -server
+}
