@@ -30,6 +30,11 @@ services:
 
   # Tableau de bord (Studio) : seulement par tunnel SSH, jamais par le domaine public.
   #   ssh -L 3000:127.0.0.1:3000 ubuntu@<serveur>   puis http://localhost:3000
+  # Clé publique pour la route /kofi du Caddyfile (Ko-fi ne peut pas l'envoyer lui-même).
+  caddy:
+    environment:
+      ANON_KEY: ${ANON_KEY}
+
   studio:
     ports: !override
       - 127.0.0.1:3000:3000

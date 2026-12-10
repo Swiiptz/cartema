@@ -13,3 +13,4 @@ out/
 # Secrets du serveur auto-hébergé (voir docs/AUTOHEBERGEMENT.md)
 serveur/cartema.env
 serveur/bascule.env
+serveur/kofi.env
