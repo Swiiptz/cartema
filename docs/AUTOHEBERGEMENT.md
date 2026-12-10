@@ -16,7 +16,7 @@ vérification, le gel et le dégel fonctionnent. Pas encore essayé : la copie d
 
 ## 1. À préparer (Swiiptz)
 
-1. **Commander le VPS-2** chez OVHcloud : Ubuntu 24.04, centre de données en France (Gravelines ou
+1. **Commander le VPS-2** chez OVHcloud : Ubuntu 24.04 ou 26.04, centre de données en France (Gravelines ou
    Roubaix). Ajouter sa clé SSH à la commande si possible. Noter le nom du serveur
    (`vps-xxxxxxxx.vps.ovh.net`) et son adresse IP.
 2. **Adresse de l'API** : le nom donné par OVH suffit. Un sous-domaine à soi

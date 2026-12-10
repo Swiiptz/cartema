@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installe Supabase auto-hébergé pour Cartema sur un serveur Ubuntu 24.04 neuf (OVH VPS-2).
+# Installe Supabase auto-hébergé pour Cartema sur un serveur Ubuntu 24.04 ou 26.04 neuf (OVH VPS-2).
 # À lancer en root depuis une copie du dépôt :
 #   git clone https://github.com/Swiiptz/cartema /opt/cartema
 #   cp /opt/cartema/serveur/cartema.env.example /opt/cartema/serveur/cartema.env   # puis le remplir
@@ -19,7 +19,8 @@ etape() { printf '\n\033[1;33m== %s\033[0m\n' "$*"; }
 erreur() { printf '\033[1;31mErreur : %s\033[0m\n' "$*" >&2; exit 1; }
 
 [ "$(id -u)" -eq 0 ] || erreur "à lancer en root (sudo -i)."
-grep -q 'VERSION_ID="24.04"' /etc/os-release || erreur "prévu pour Ubuntu 24.04."
+. /etc/os-release
+case "$VERSION_ID" in 24.04|26.04) ;; *) erreur "prévu pour Ubuntu 24.04 ou 26.04 (trouvé : $PRETTY_NAME)." ;; esac
 [ -f "$VARS" ] || erreur "$VARS manquant : copier cartema.env.example et le remplir."
 set -a; . "$VARS"; set +a
 for v in DOMAINE SITE SMTP_HOTE SMTP_PORT SMTP_UTILISATEUR SMTP_MOT_DE_PASSE SMTP_EXPEDITEUR DISCORD_CLIENT_ID DISCORD_SECRET; do
@@ -50,7 +51,7 @@ if ! command -v docker >/dev/null; then
   install -m 0755 -d /etc/apt/keyrings
   curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
   chmod a+r /etc/apt/keyrings/docker.asc
-  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu noble stable" \
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $VERSION_CODENAME stable" \
     > /etc/apt/sources.list.d/docker.list
   apt-get update -qq
   apt-get install -y -qq docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin >/dev/null
